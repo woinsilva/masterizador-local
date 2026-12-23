@@ -1,0 +1,36 @@
+:root {
+  color-scheme: dark;
+  font: 16px/1.5 system-ui, sans-serif;
+  background: #11151b;
+  color: #edf2f8;
+  --muted: #b8c5d4;
+  --line: #394758;
+  --accent: #a6f2c3;
+}
+* { box-sizing: border-box; }
+main { width: min(100% - 2rem, 720px); margin: clamp(2rem, 8vw, 5rem) auto; }
+header { margin-bottom: 1.5rem; }
+h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.1; letter-spacing: -.05em; margin: 0; }
+h2 { font-size: 1.35rem; margin: 0; }
+p { color: var(--muted); margin: .5rem 0 0; }
+.panel { display: grid; gap: 1rem; padding: clamp(1rem, 4vw, 1.75rem); margin-bottom: 1rem; border: 1px solid var(--line); border-radius: 1rem; background: #1a222d; }
+.file, .settings label { display: grid; gap: .45rem; min-width: 0; }
+.file input { max-width: 100%; }
+small { color: var(--muted); }
+details { border-block: 1px solid var(--line); padding: .75rem 0; }
+summary { cursor: pointer; }
+.settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: .75rem; margin: 1rem 0; }
+input, button { font: inherit; }
+input[type="number"] { background: #11151b; color: inherit; border: 1px solid var(--line); border-radius: .45rem; padding: .45rem .65rem; }
+button, .download { color: #10271b; background: var(--accent); border: 1px solid transparent; border-radius: .55rem; padding: .55rem .9rem; cursor: pointer; font-weight: 650; text-decoration: none; justify-self: start; }
+.secondary { background: transparent; border-color: var(--line); color: inherit; }
+button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.switch, .match { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+audio { width: 100%; }
+audio[hidden] { display: none; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: .5rem .25rem; border-bottom: 1px solid var(--line); text-align: left; }
+td, th:not(:first-child) { text-align: right; }
+.error { color: #ffc1b3; }
