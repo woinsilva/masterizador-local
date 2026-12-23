@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { ComparisonPlayer } from './comparison-player.jsx'
 import './style.css'
 
 const defaults = { targetLufs: '-14', ceilingDbtp: '-1' }
@@ -21,47 +22,19 @@ function App() {
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [selected, setSelected] = useState('original')
-  const [matched, setMatched] = useState(true)
-  const original = useRef(null)
-  const master = useRef(null)
   const beforeURL = useAudioURL(file)
   const afterURL = useAudioURL(result?.audio)
   const report = result?.report
 
-  useEffect(() => {
-    if (!original.current || !master.current) return
-    const delta = matched && report ? report.after.lufs - report.before.lufs : 0
-    original.current.volume = 10 ** (Math.min(delta, 0) / 20)
-    master.current.volume = 10 ** (Math.min(-delta, 0) / 20)
-  }, [matched, report])
-
   function selectFile(event) {
-    original.current?.pause()
-    master.current?.pause()
     setFile(event.target.files[0] ?? null)
     setResult(null)
-    setSelected('original')
     setError('')
-  }
-
-  function switchAudio(next) {
-    if (next === selected) return
-    const previous = selected === 'original' ? original.current : master.current
-    const current = next === 'original' ? original.current : master.current
-    const time = previous.currentTime
-    const playing = !previous.paused
-    previous.pause()
-    current.currentTime = Number.isFinite(current.duration) ? Math.min(time, current.duration) : time
-    setSelected(next)
-    if (playing) current.play().catch(() => setError('Use o botão de reprodução para continuar.'))
   }
 
   async function processAudio(event) {
     event.preventDefault()
     if (!file || busy) return
-    master.current?.pause()
-    setSelected('original')
     setResult(null)
     setError('')
     setBusy(true)
@@ -112,14 +85,10 @@ function App() {
 
       {file && <section className="panel" aria-labelledby="comparison">
         <h2 id="comparison">Comparação</h2>
-        <div className="switch">
-          <button className="secondary" aria-pressed={selected === 'original'} onClick={() => switchAudio('original')}>Original</button>
-          <button className="secondary" aria-pressed={selected === 'master'} onClick={() => switchAudio('master')} disabled={!afterURL}>Masterizada</button>
-        </div>
-        <audio controls preload="metadata" aria-label="Faixa original" ref={original} src={beforeURL || undefined} hidden={selected !== 'original'} />
-        <audio controls preload="metadata" aria-label="Faixa masterizada" ref={master} src={afterURL || undefined} hidden={selected !== 'master'} />
+        {result
+          ? <ComparisonPlayer original={file} master={result.audio} report={report} />
+          : <audio controls preload="metadata" aria-label="Faixa original" src={beforeURL || undefined} />}
         {report && <>
-          <label className="match"><input type="checkbox" checked={matched} onChange={e => setMatched(e.target.checked)} /> Igualar volume na escuta</label>
           <table>
             <thead><tr><th scope="col">Medição</th><th scope="col">Original</th><th scope="col">Masterizada</th></tr></thead>
             <tbody>
